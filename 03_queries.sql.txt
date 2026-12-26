@@ -1,0 +1,36 @@
+03_queries.sql
+
+USE OpticalStoreDB;
+
+SELECT
+    c.CategoryName,
+    SUM(oi.Quantity) AS TotalQtySold,
+    SUM(oi.DiscountAmount) AS TotalDiscount,
+    SUM((oi.Quantity * oi.UnitPrice) - oi.DiscountAmount) AS NetRevenue
+FROM dbo.OrderItems AS oi
+JOIN dbo.Products AS p ON p.ProductId = oi.ProductId
+JOIN dbo.Categories AS c ON c.CategoryId = p.CategoryId
+GROUP BY c.CategoryName
+ORDER BY NetRevenue DESC;
+
+SELECT
+    p.Brand,
+    p.ProductName,
+    p.CostPrice,
+    p.UnitPrice,
+    (p.UnitPrice - p.CostPrice) AS UnitProfit,
+    p.StockQty,
+    (p.StockQty * p.CostPrice) AS StockCostValue
+FROM dbo.Products AS p
+WHERE p.IsActivity = 1
+ORDER BY UnitProfit DESC;
+
+SELECT
+    c.FirstName + ' ' + c.LastName AS CustomerName,
+    COUNT(DISTINCT o.OrderId) AS OrderCount,
+    SUM((oi.Quantity * oi.UnitPrice) - oi.DiscountAmount) AS TotalSpent
+FROM dbo.Customers AS c
+JOIN dbo.Orders AS o ON o.CustomerId = c.CustomerId
+JOIN dbo.OrderItems AS oi ON oi.OrderId = o.OrderId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY TotalSpent DESC;
